@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Asesmen Mandiri - Teorema Pythagoras</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .hidden {
+            display: none;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .question {
+            margin-bottom: 20px;
+        }
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .pg-soal {
+            margin-bottom: 15px;
+        }
+        .pg-soal label {
+            display: block;
+            margin-top: 5px;
+        }
+
+        /* Timer melayang */
+        #timer {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background-color: #f44336;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <!-- Timer melayang -->
+    <div id="timer">Waktu: 00:00</div>
+
+    <div class="container">
+        <h1>Asesmen Mandiri Kelas 8 - Teorema Pythagoras</h1>
+
+        <!-- Form Login -->
+        <div id="loginForm">
+            <h2>Form Login</h2>
+            <div class="form-group">
+                <label for="nisn">NISN:</label>
+                <input type="text" id="nisn" required>
+            </div>
+            <div class="form-group">
+                <label for="nama">Nama:</label>
+                <input type="text" id="nama" required>
+            </div>
+            <div class="form-group">
+                <label for="kelas">Kelas:</label>
+                <input type="text" id="kelas" required>
+            </div>
+            <button onclick="startTest()">Mulai Ujian</button>
+        </div>
+
+        <!-- Form Ujian -->
+        <div id="testForm" class="hidden">
+            <h2>Soal Pilihan Ganda (20 soal)</h2>
+            <form id="quizForm">
+                <!-- Soal PG akan diisi otomatis -->
+            </form>
+
+            <h2>Soal Uraian (5 soal)</h2>
+            <div id="uraianForm">
+                <!-- Soal Uraian akan diisi otomatis -->
+            </div>
+
+            <button onclick="submitQuiz()">Kirim Jawaban</button>
+        </div>
+
+        <!-- Pesan Hasil -->
+        <div id="result" class="hidden">
+            <h2>Jawaban Telah Dikirim</h2>
+            <p>Terima kasih telah menyelesaikan ujian. Jawaban Anda telah terkirim.</p>
+        </div>
+    </div>
+
+    <script>
+        const pgSoal = [
+            {soal: "Diketahui segitiga siku-siku dengan sisi a = 3 cm, b = 4 cm. Berapa panjang sisi miringnya?", a: "5 cm", b: "6 cm", c: "7 cm", d: "8 cm", benar: "a"},
+            {soal: "Jika sisi miring segitiga siku-siku adalah 10 cm dan salah satu sisi siku-sikunya 6 cm, maka sisi siku-siku lainnya adalah...", a: "7 cm", b: "8 cm", c: "9 cm", d: "10 cm", benar: "b"},
+            {soal: "Segitiga ABC siku-siku di A. Jika AB = 8 cm dan AC = 6 cm, maka BC = ...", a: "9 cm", b: "10 cm", c: "11 cm", d: "12 cm", benar: "b"},
+            {soal: "Panjang diagonal persegi dengan sisi 5 cm adalah...", a: "5√2 cm", b: "6 cm", c: "7 cm", d: "5√3 cm", benar: "a"},
+            {soal: "Jika panjang sisi miring adalah 13 cm dan salah satu sisi siku-sikunya 5 cm, maka sisi lainnya adalah...", a: "10 cm", b: "11 cm", c: "12 cm", d: "14 cm", benar: "c"},
+            {soal: "Sebuah tangga panjangnya 10 meter disandarkan ke tembok. Jika jarak kaki tangga ke tembok 6 meter, maka tinggi tembok yang dicapai tangga adalah...", a: "7 m", b: "8 m", c: "9 m", d: "10 m", benar: "b"},
+            {soal: "Diagonal persegi panjang dengan panjang 12 cm dan lebar 5 cm adalah...", a: "13 cm", b: "14 cm", c: "15 cm", d: "16 cm", benar: "a"},
+            {soal: "Jika sisi-sisi segitiga adalah 7 cm, 24 cm, dan 25 cm, maka segitiga tersebut...", a: "Lancip", b: "Tumpul", c: "Siku-siku", d: "Sama sisi", benar: "c"},
+            {soal: "Sebuah persegi panjang memiliki panjang 8 cm dan diagonal 10 cm. Maka lebarnya adalah...", a: "5 cm", b: "6 cm", c: "7 cm", d: "8 cm", benar: "b"},
+            {soal: "Panjang sisi miring segitiga siku-siku dengan sisi 9 cm dan 12 cm adalah...", a: "13 cm", b: "14 cm", c: "15 cm", d: "16 cm", benar: "c"},
+            {soal: "Sebuah kapal berlayar ke utara 15 km, lalu ke timur 20 km. Jarak kapal dari titik awal adalah...", a: "25 km", b: "30 km", c: "35 km", d: "40 km", benar: "a"},
+            {soal: "Jika sisi miring segitiga siku-siku adalah 15 cm dan salah satu sisi siku-sikunya 9 cm, maka sisi lainnya adalah...", a: "10 cm", b: "11 cm", c: "12 cm", d: "13 cm", benar: "c"},
+            {soal: "Luas segitiga siku-siku dengan sisi 6 cm dan 8 cm adalah...", a: "20 cm²", b: "24 cm²", c: "28 cm²", d: "30 cm²", benar: "b"},
+            {soal: "Diketahui persegi dengan diagonal 10√2 cm. Panjang sisi persegi tersebut adalah...", a: "8 cm", b: "9 cm", c: "10 cm", d: "12 cm", benar: "c"},
+            {soal: "Jarak antara titik A(0,0) dan B(6,8) adalah...", a: "8", b: "9", c: "10", d: "11", benar: "c"},
+            {soal: "Jika panjang sisi segitiga adalah 5, 12, dan 13, maka jenis segitiganya adalah...", a: "Lancip", b: "Tumpul", c: "Siku-siku", d: "Sama kaki", benar: "c"},
+            {soal: "Sebuah tiang tingginya 12 m, dengan kabel pengaman yang diikatkan 5 m dari dasar tiang. Panjang kabel adalah...", a: "11 m", b: "12 m", c: "13 m", d: "14 m", benar: "c"},
+            {soal: "Panjang sisi miring segitiga siku-siku adalah 17 cm, dan salah satu sisi siku-sikunya 8 cm. Maka sisi lainnya adalah...", a: "13 cm", b: "14 cm", c: "15 cm", d: "16 cm", benar: "c"},
+            {soal: "Diketahui persegi panjang dengan panjang 15 cm dan lebar 8 cm. Diagonalnya adalah...", a: "16 cm", b: "17 cm", c: "18 cm", d: "19 cm", benar: "b"},
+            {soal: "Diketahui segitiga siku-siku dengan sisi 5 cm, 12 cm, dan 13 cm. Sisi miringnya adalah...", a: "5", b: "12", c: "13", d: "tidak ada", benar: "c"}
+        ];
+
+        const uraianSoal = [
+            "Sebuah tangga panjangnya 5 meter disandarkan ke tembok. Jika jarak kaki tangga ke tembok adalah 3 meter, hitunglah tinggi tembok yang dicapai tangga!",
+            "Sebuah persegi panjang memiliki panjang 24 cm dan lebar 7 cm. Hitunglah panjang diagonalnya.",
+            "Seorang anak berjalan 6 meter ke timur, lalu 8 meter ke utara. Hitung jarak anak dari titik awal.",
+            "Sebuah tiang bendera tingginya 15 meter diikat dengan kabel sepanjang 17 meter. Berapa jarak ujung kabel ke dasar tiang?",
+            "Diketahui koordinat titik A(2, 3) dan B(5, 7). Hitung jarak antara kedua titik tersebut."
+        ];
+
+        let timerInterval;
+        let totalSeconds = 90 * 60; // 90 menit dalam detik
+
+        function startTest() {
+            const nisn = document.getElementById("nisn").value;
+            const nama = document.getElementById("nama").value;
+            const kelas = document.getElementById("kelas").value;
+
+            if (!nisn || !nama || !kelas) {
+                alert("Harap lengkapi semua data.");
+                return;
+            }
+
+            document.getElementById("loginForm").classList.add("hidden");
+            document.getElementById("testForm").classList.remove("hidden");
+
+            startTimer();
+
+            const pgForm = document.getElementById("quizForm");
+            pgForm.innerHTML = "";
+            pgSoal.forEach((item, index) => {
+                const div = document.createElement("div");
+                div.className = "pg-soal";
+                div.innerHTML = `
+                    <p>${index + 1}. ${item.soal}</p>
+                    <label><input type="radio" name="pg${index}" value="a"> ${item.a}</label>
+                    <label><input type="radio" name="pg${index}" value="b"> ${item.b}</label>
+                    <label><input type="radio" name="pg${index}" value="c"> ${item.c}</label>
+                    <label><input type="radio" name="pg${index}" value="d"> ${item.d}</label>
+                `;
+                pgForm.appendChild(div);
+            });
+
+            const uraianForm = document.getElementById("uraianForm");
+            uraianForm.innerHTML = "";
+            uraianSoal.forEach((soal, index) => {
+                const div = document.createElement("div");
+                div.innerHTML = `<p>${index + 1}. ${soal}</p><textarea id="uraian${index}"></textarea>`;
+                uraianForm.appendChild(div);
+            });
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                totalSeconds--;
+                const minutes = Math.floor(totalSeconds / 60);
+                const seconds = totalSeconds % 60;
+
+                document.getElementById("timer").textContent = `Waktu: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+                if (totalSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    alert("Waktu habis! Jawaban akan dikirim otomatis.");
+                    submitQuiz();
+                }
+            }, 1000);
+        }
+
+        function submitQuiz() {
+            clearInterval(timerInterval); // Hentikan timer
+
+            let pgBenar = 0;
+            pgSoal.forEach((item, index) => {
+                const jawaban = document.querySelector(`input[name="pg${index}"]:checked`);
+                if (jawaban && jawaban.value === item.benar) {
+                    pgBenar++;
+                }
+            });
+
+            const nisn = document.getElementById("nisn").value;
+            const nama = document.getElementById("nama").value;
+            const kelas = document.getElementById("kelas").value;
+
+            let uraianJawaban = [];
+            for (let i = 0; i < 5; i++) {
+                uraianJawaban.push(document.getElementById(`uraian${i}`).value);
+            }
+
+            const formData = new FormData();
+            formData.append('nisn', nisn);
+            formData.append('nama', nama);
+            formData.append('kelas', kelas);
+            formData.append('pg_score', pgBenar); // Tetap dikirim ke spreadsheet
+            for (let i = 0; i < 5; i++) {
+                formData.append(`uraian${i}`, uraianJawaban[i]);
+            }
+
+            fetch('https://script.google.com/macros/s/AKfycbwGeTnJOumT3Rn5eODBVSutJHrq4nxbLPrjq9DY6UXHHQwUWw1M1UMtCkJMkuW0K8rN/exec', {
+                method: 'POST',
+                body: formData
+            }).then(response => response.json()).then(data => {
+                document.getElementById("testForm").classList.add("hidden");
+                document.getElementById("result").classList.remove("hidden");
+            });
+        }
+    </script>
+</body>
+</html>
